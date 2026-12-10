@@ -21,13 +21,13 @@
 
 ## 변경 이력
 
-전체 변경 이력 1개는 [`changelog/`](changelog/) 폴더에 10개씩 나눠 있습니다 (번호가 클수록 최신, 최신 파일: [`CHANGELOG-001.md`](changelog/CHANGELOG-001.md)). 릴리즈별 요약은 [Releases](../../releases).
+전체 변경 이력 2개는 [`changelog/`](changelog/) 폴더에 10개씩 나눠 있습니다 (번호가 클수록 최신, 최신 파일: [`CHANGELOG-001.md`](changelog/CHANGELOG-001.md)). 릴리즈별 요약은 [Releases](../../releases).
 
 # AddMissingQuestRequirements
 
-> Server-side SPT 4.1 mod that auto-expands quest weapon requirements to include modded clones.
+> Server-side SPT 5.0 mod that auto-expands quest weapon requirements to include modded clones.
 
-![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet) ![SPT 4.1.5](https://img.shields.io/badge/SPT-4.1.5-8B0000) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
+![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet) ![SPT 5.0](https://img.shields.io/badge/SPT-5.0-8B0000) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
 A server-side SPT mod that automatically includes **modded weapons and attachments** in base-game quest conditions.
 
@@ -37,62 +37,25 @@ Every vanilla quest that says *"kill 10 PMCs with an AK-74"* implicitly means "a
 
 ---
 
-## SPT 4.1 포팅에 대해
+## 이 포크에서 달라진 것
 
-원작 **guiltyman** 의 4.0.13 용 모드를 **SPT 4.1.5** 로 포팅한 저장소입니다. 동작은 그대로입니다.
+원작 **guiltyman**의 모드를 **SPT 5.0**에 맞춘 저장소입니다. 하는 일과 설정 파일 형식은 원작과 같습니다.
 
-이 모드는 SPT 의존성이 `AddMissingQuestRequirements/Spt/` 폴더에만 격리돼 있어서, 나머지 7,000줄
-파이프라인은 한 줄도 안 건드렸습니다. 바뀐 것:
+- **기본 설정을 SPT 5.0 퀘스트에 맞춤** — 5.0에서는 같은 번호의 퀘스트가 다른 무기를 요구하는 경우가 많습니다(예: The Punisher - Part 4, One-Way Ticket, Peacekeeping Mission). 옛 설정이 엉뚱한 무기를 넣던 항목을 새 목표에 맞게 고치거나 지웠습니다.
+- **근접 무기·수류탄을 한 종류로 묶음** — 5.0은 이 둘을 여러 하위 분류로 나눕니다. "근접 무기로 사살"·"수류탄으로 사살" 조건에 모드 무기가 빠지지 않게 했습니다.
+- **로드 순서를 뒤로 옮김**(`PostLoad + 50000`) — 다른 모드가 퀘스트를 새로 쓰거나 무기를 추가한 뒤에 돕니다. 먼저 돌면 확장한 내용이 말없이 지워집니다.
+- **실시간 검사 화면(`inspect-serve.bat`) 고침** — 퀘스트 탭이 비어 보이던 문제를 고쳤습니다.
 
-| | 4.0.13 | 4.1.5 |
-| --- | --- | --- |
-| 타깃 | `net9.0` | `net10.0` |
-| 패키지 | `SPTarkov.*` | `SPTushonka.*` |
-| 메타데이터 | `AbstractModMetadata` 상속 | `IModMetadata` 구현 (+`HasPrepatcher`, −`IsBundleMod`) |
-| 진입점 | `IOnLoad.OnLoad()` | `IOnLoad.OnLoadAsync(CancellationToken)` |
-| DB 접근 | `DatabaseServer.GetTables().Templates` | `TemplateTable` 직접 주입 |
-| 로케일 | `Core.Services` | `Services.Locales` |
-| `ModHelper` | `Core.Helpers` | `Helpers.Server` |
-| `ISptLogger` | `Core.Models.Utils` | `SPTarkov.Common.Models.Logging` |
-| 로거 색상 | SPT 자체 `LogTextColor` / `LogBackgroundColor` / `LogLevel` | `Spectre.Console.Color` / `Microsoft.Extensions.Logging.LogLevel` |
-
-**테스트에 영향이 있던 것 하나** — 4.0에서 `ModHelper.GetAbsolutePathToModFolder` 는 virtual 이라
-테스트가 `ModHelper` 를 상속해 가짜를 만들 수 있었습니다. 4.1에서 virtual 이 아니게 바뀌면서 그
-방식이 막혔습니다. `SptModDirectoryProvider` 에 `Func<Assembly, string>` 생성자를 하나 추가해서
-해결했습니다 (기존 `ModHelper` 생성자는 그대로 두고 위임). 인터페이스를 새로 만드는 것보다 작은 이음매입니다.
-
-**로드 순서를 뒤로 옮겼습니다** — `TraderRegistration + 9999`(309,999) → `PostLoad + 50000`(1,050,000).
-
-이 모드는 DB에 이미 있는 퀘스트 객체의 무기 조건 배열을 **제자리에서 고칩니다.** 그래서 이 모드
-뒤에 퀘스트를 쓰는 모드가 있으면 작업이 조용히 날아갑니다 — 특히 퀘스트 **객체를 통째로 교체**하는
-모드면 확장된 배열이 버려지는 객체에 들어있어서 **완전히** 날아갑니다.
-
-가상의 이야기가 아닙니다. [SptQuestLive](https://github.com/Viper-9/SptQeustLive) 가
-`PostLoad + 1` 에서 이렇게 합니다:
-
-```csharp
-quests[questId] = quest;   // JSON 에서 새로 만든 객체로 통째 교체
-```
-
-예전 우선순위로는 이 모드가 **69만 단위 먼저** 돌아서, SptQuestLive 가 덮어쓰는 퀘스트는 전부
-확장을 잃었습니다. 양쪽 다 아무 로그도 안 남기고요.
-
-늦게 도는 건 비용이 없습니다. 퀘스트 조건은 요청마다 서빙되니 마감이 없고, **아이템 추가**와 달리
-(그건 SPT `DatabaseIntegrityService` 때문에 `Preload` 강제입니다) 기존 퀘스트 수정에는 컷오프가
-없습니다. 오히려 늦을수록 이 모드 목적에 유리합니다 — 그때쯤이면 모드 무기도 모드 퀘스트도 더
-많이 들어와 있으니까요.
-
-**검증**: 원작 테스트 스위트 + 로드 순서 회귀 테스트 6개 = **570개 전부 통과**합니다.
-인게임 테스트는 아직 안 했습니다.
+**확인한 것**: 자동 시험 572개 통과(SPT 5.0 자료 포함), 서버에서 실제로 켜서 퀘스트 조건이 바뀌는 것과 보고서·실시간 검사 화면을 확인했습니다.
 
 ---
 
 ## Install
 
-1. Build or download the release. Drop the whole folder into `SPT/user/mods/`:
+1. Extract `AddMissingQuestRequirements-4.0.0.zip` from the release into your SPT folder. It contains:
 
     ```
-    SPT/user/mods/AddMissingQuestRequirements/
+    SPT_Runtime/user/mods/AddMissingQuestRequirements/
         AddMissingQuestRequirements.dll
         config/
             config.jsonc
@@ -104,40 +67,28 @@ quests[questId] = quest;   // JSON 에서 새로 만든 객체로 통째 교체
 
 2. Start the SPT server. You should see one line in the server console:
 
-    > `AddMissingQuestRequirements ready in 1047ms — 20 of 49 weapon-quests changed (50 of 918 conditions). Weapons: 203 items across 66 types. Attachments: 1990 items across 1338 types.`
+    > `AddMissingQuestRequirements ready in 2633ms — 19 of 52 weapon-quests changed …`
 
 3. Launch the game. Quest kill counts should now tick on modded weapons of the same type.
 
-**Nothing to configure to use the mod** — defaults cover all vanilla quests. Read on only if you want to customize behaviour or add support for your own mods.
+**Nothing to configure to use the mod** — defaults cover all base-game quests. Read on only if you want to customize behaviour or add support for your own mods.
 
 ---
 
 ## Build from source
 
-Requirements: .NET 9 SDK. Clone, then:
+Requirements: .NET 10 SDK. No SPT or game installation is needed.
 
 ```bash
-dotnet build -c Release
+dotnet build AddMissingQuestRequirements/AddMissingQuestRequirements.csproj -c Release
 ```
 
-The mod DLL lands in `AddMissingQuestRequirements/bin/Release/AddMissingQuestRequirements/`. Copy the built folder into `SPT/user/mods/AddMissingQuestRequirements/` alongside `config/` and `MissingQuestWeapons/`.
+This creates `AddMissingQuestRequirements-<version>.zip` in the `release/` folder.
 
-**Auto-deploy is on by default.** `SptRoot` defaults to `E:\SPT 4.1`, so a Release build drops the DLL + config tree straight into `{SptRoot}\SPT\user\mods\AddMissingQuestRequirements\`.
-
-If your install is elsewhere, either pass it per build:
+`SptDbExporter/` is a developer tool: a server mod that dumps the item/quest/locale database to disk so the Inspector and the integration tests have an offline slice. It is not part of the release zip. Build it separately and copy its DLL into `SPT_Runtime/user/mods/SptDbExporter/` when you need a fresh slice:
 
 ```bash
-dotnet build -c Release -p:SptRoot="D:\your\SPT"
-```
-
-or set it once by copying `local.props.template` → `local.props` (git-ignored) and filling in `SptRoot`.
-
-Binaries are refreshed every build; `config/config.jsonc` and the three `MissingQuestWeapons/*.jsonc` files are only written when they are not already there, so your edits survive rebuilds. To build without deploying, pass `-p:DeployToSpt=false`, or set `SptRoot` to `CHANGE_ME`.
-
-Only the mod itself deploys. `SptDbExporter/` is a developer tool — it dumps the item/quest/locale database to disk so the Inspector and the integration tests have an offline slice — and is opt-in:
-
-```bash
-dotnet build SptDbExporter/SptDbExporter.csproj -c Release -p:DeployExporter=true
+dotnet build SptDbExporter/SptDbExporter.csproj -c Release
 ```
 
 Run the test suite:

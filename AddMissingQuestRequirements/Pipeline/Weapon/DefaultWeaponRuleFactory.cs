@@ -14,6 +14,14 @@ namespace AddMissingQuestRequirements.Pipeline.Weapon;
 /// </summary>
 public static class DefaultWeaponRuleFactory
 {
+    /// <summary>
+    /// Ancestors that stay one type no matter how the game groups their items. The game splits melee into
+    /// OneHandedLongMelee/OneHandedShortMelee/TwoHandedMelee and keeps gas grenades in their own node, while other
+    /// grenades (and most modded knives) hang directly off ThrowWeap/Knife; following those sub-nodes would leave a
+    /// "melee kills" or "grenade kills" quest without a type that covers its whole list, so nothing would be added to it.
+    /// </summary>
+    private static readonly HashSet<string> FlatAncestors = ["Knife", "ThrowWeap"];
+
     public static IReadOnlyList<TypeRule> Build(
         IItemDatabase db,
         IReadOnlyList<string> ancestors)
@@ -30,7 +38,7 @@ public static class DefaultWeaponRuleFactory
         var rules = new List<TypeRule>(ancestors.Count);
         foreach (var anc in ancestors)
         {
-            var type = hasSubtree.Contains(anc)
+            var type = hasSubtree.Contains(anc) && !FlatAncestors.Contains(anc)
                 ? $"{{directChildOf:{anc}}}"
                 : anc;
 

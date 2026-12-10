@@ -7,7 +7,10 @@
     "BoltActionSniperRifle": "SniperRifle",
     "grenade": "explosive",
     "Launcher": "explosive",
-    "GrenadeLauncher": "explosive"
+    "GrenadeLauncher": "explosive",
+    "RocketLauncher": "explosive",
+    // The game keeps mounted machine guns in their own group; quests still list them with the other machine guns.
+    "StationaryWeapon": "MachineGun"
   },
   "excludedItems": [],
   "excludedWeaponTypes": [],

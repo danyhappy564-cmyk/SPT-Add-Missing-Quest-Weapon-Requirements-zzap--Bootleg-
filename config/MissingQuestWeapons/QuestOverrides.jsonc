@@ -151,6 +151,10 @@
       "expansionMode": 2,
       "conditions": [],
       "includedWeapons": [
+        "AKM",
+        "AKS-74U",
+        "cal_9x39",
+        "MachineGun",
         "SVD"
       ],
       "excludedWeapons": []
@@ -776,29 +780,21 @@
       "excludedWeapons": []
     },
     {
-      "id": "5a03153686f77442d90e2171",
-      "expansionMode": 1,
-      "conditions": [],
-      "includedWeapons": [
-        "12ga"
-      ],
-      "excludedWeapons": []
-    },
-    {
       "id": "59ca264786f77445a80ed044",
-      "expansionMode": 1,
+      "expansionMode": 2,
       "conditions": [],
       "includedWeapons": [
-        "12ga"
+        "SVD"
       ],
       "excludedWeapons": []
     },
     {
       "id": "5c0d4c12d09282029f539173",
-      "expansionMode": 1,
+      "expansionMode": 2,
       "conditions": [],
       "includedWeapons": [
-        "M4A1"
+        "M4A1",
+        "AUG"
       ],
       "excludedWeapons": []
     },
@@ -822,20 +818,11 @@
     },
     {
       "id": "64e7b9bffd30422ed03dad38",
-      "expansionMode": 1,
+      "expansionMode": 2,
       "conditions": [],
       "includedWeapons": [
         "AssaultRifle",
         "AssaultCarbine"
-      ],
-      "excludedWeapons": []
-    },
-    {
-      "id": "5c0bd94186f7747a727f09b2",
-      "expansionMode": 1,
-      "conditions": [],
-      "includedWeapons": [
-        "M1A"
       ],
       "excludedWeapons": []
     },

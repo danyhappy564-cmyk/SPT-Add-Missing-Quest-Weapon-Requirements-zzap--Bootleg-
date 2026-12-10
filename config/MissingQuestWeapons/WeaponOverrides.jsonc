@@ -286,6 +286,55 @@
   ],
   "customTypeRules": [
     {
+      "comment": "Steyr AUG family",
+      "conditions": {
+        "nameMatches": "\\bAUG\\b"
+      },
+      "type": "AUG",
+      "alsoAs": []
+    },
+    {
+      "comment": "AA-12 family",
+      "conditions": {
+        "nameMatches": "\\b(AA-12|Assault-12)\\b"
+      },
+      "type": "AA-12",
+      "alsoAs": []
+    },
+    {
+      "comment": "Any 7.62x51 weapon",
+      "conditions": {
+        "caliber": "Caliber762x51"
+      },
+      "type": "cal_762x51",
+      "alsoAs": []
+    },
+    {
+      "comment": "7.62x51 DMRs (no bolt-action rifles)",
+      "conditions": {
+        "caliber": "Caliber762x51",
+        "hasAncestor": "MarksmanRifle"
+      },
+      "type": "DMR_762x51",
+      "alsoAs": []
+    },
+    {
+      "comment": "7.62x51 assault rifles and DMRs",
+      "conditions": {
+        "caliber": "Caliber762x51",
+        "or": [
+          {
+            "hasAncestor": "AssaultRifle"
+          },
+          {
+            "hasAncestor": "MarksmanRifle"
+          }
+        ]
+      },
+      "type": "AR_DMR_762x51",
+      "alsoAs": []
+    },
+    {
       "comment": "Migrated from CustomCategories 'AKM'",
       "conditions": {
         "nameMatches": "\\b(AKM|AK-1|VPO|Draco)\\w*",
@@ -334,7 +383,7 @@
       "conditions": {
         "or": [
           {
-            "nameMatches": "\\b(AR-15|M4A1|ATL-15)\\w*"
+            "nameMatches": "\\b(AR-15|M4A1|M16|ATL-15)\\w*"
           },
           {
             "descriptionMatches": "\\b(AR-15|M4A1|ATL-15)\\w*"

@@ -24,6 +24,11 @@ public class ServeEndpointsTests
         var body = await resp.Content.ReadAsStringAsync();
         body.Should().Contain("<script src=\"/report.js\"></script>");
         body.Should().Contain("<script src=\"/shell.js\"></script>");
+        // report.js writes into these; a missing one stops the page before the Quests tab is drawn
+        foreach (var id in new[] { "settings-panel", "weapon-tbody", "types-panel", "attachment-tbody", "attachment-types-panel", "quests-panel" })
+        {
+            body.Should().Contain($"id=\"{id}\"");
+        }
     }
 
     [Fact]

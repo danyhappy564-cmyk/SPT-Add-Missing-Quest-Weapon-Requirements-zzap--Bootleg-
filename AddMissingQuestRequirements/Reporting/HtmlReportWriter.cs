@@ -6,6 +6,9 @@ namespace AddMissingQuestRequirements.Reporting;
 
 public static class HtmlReportWriter
 {
+    /// <summary>The shape report.js expects (camelCase, enums as names).</summary>
+    public static JsonSerializerOptions JsonOptions => _jsonOptions;
+
     private static readonly JsonSerializerOptions _jsonOptions = new()
     {
         WriteIndented = false,
@@ -163,27 +166,9 @@ public static class HtmlReportWriter
   .hidden { display: none !important; }
 """;
 
-    public static void Write(InspectorResult result, string outputPath)
-    {
-        var json = JsonSerializer.Serialize(result, _jsonOptions);
-        var html = BuildHtml(json);
-        File.WriteAllText(outputPath, html);
-        Console.WriteLine($"Report written to {outputPath}");
-    }
-
-    private static string BuildHtml(string dataJson)
-    {
-        return $$"""
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<title>MQR Inspector</title>
-<style>
-{{ReportCss}}
-</style>
-</head>
-<body>
+    /// <summary>Tabs and empty panels that report.js fills; shared by the saved report and the live Inspector page.</summary>
+    public static string ReportBody { get; } =
+        """
 <div class="tabs">
   <button class="tab-btn active" onclick="showTab('settings')">Settings</button>
   <button class="tab-btn" onclick="showTab('weapons')">Weapons</button>
@@ -247,6 +232,30 @@ public static class HtmlReportWriter
   </div>
   <div id="quests-panel"></div>
 </div>
+""";
+
+    public static void Write(InspectorResult result, string outputPath)
+    {
+        var json = JsonSerializer.Serialize(result, _jsonOptions);
+        var html = BuildHtml(json);
+        File.WriteAllText(outputPath, html);
+        Console.WriteLine($"Report written to {outputPath}");
+    }
+
+    private static string BuildHtml(string dataJson)
+    {
+        return $$"""
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>MQR Inspector</title>
+<style>
+{{ReportCss}}
+</style>
+</head>
+<body>
+{{ReportBody}}
 
 <script>
 window.__INSPECTOR_DATA__ = {{dataJson}};

@@ -90,6 +90,29 @@ public class DefaultWeaponRuleFactoryTests
         rules[2].Type.Should().Be("Lonely");
     }
 
+
+    [Theory]
+    [InlineData("Knife")]
+    [InlineData("ThrowWeap")]
+    public void FlatAncestor_WithSubtree_StaysOneType(string ancestor)
+    {
+        // Melee and grenades are split into sub-nodes by the game, but quests ask for "any melee" / "any grenade".
+        var db = InMemoryItemDatabase.FromItemsOnly(new Dictionary<string, ItemNode>
+        {
+            ["root"]   = new() { Id = "root",   Name = "Item",      NodeType = "Node" },
+            ["anc"]    = new() { Id = "anc",    Name = ancestor,    ParentId = "root", NodeType = "Node" },
+            ["sub"]    = new() { Id = "sub",    Name = "SubGroup",  ParentId = "anc",  NodeType = "Node" },
+            ["nested"] = new() { Id = "nested", Name = "Nested",    ParentId = "sub",  NodeType = "Item" },
+            ["direct"] = new() { Id = "direct", Name = "Direct",    ParentId = "anc",  NodeType = "Item" },
+        });
+
+        var rules = DefaultWeaponRuleFactory.Build(db, [ancestor]);
+        rules[0].Type.Should().Be(ancestor);
+
+        var config = new ModConfig();
+        var result = new WeaponCategorizer(rules).Categorize(db, new OverriddenSettings(), config);
+        result.WeaponTypes[ancestor].Should().BeEquivalentTo(["nested", "direct"]);
+    }
     [Fact]
     public void EmptyAncestors_StillSurfacesPropertyDefaults()
     {

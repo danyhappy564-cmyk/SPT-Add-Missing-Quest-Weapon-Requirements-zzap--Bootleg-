@@ -15,7 +15,7 @@ Guidance for AI coding assistants (Claude Code, GitHub Copilot, etc.) working in
 
 ## Project Overview
 
-**AddMissingQuestRequirements** is a C# server-side mod for SPT 4.1. At server startup it scans every installed mod for a `MissingQuestWeapons/` config folder, categorizes every weapon and attachment in the SPT item database by type, and rewrites quest conditions that list specific weapon IDs so they also accept every modded weapon of the same type. The same pipeline runs via a standalone **Inspector** CLI for offline iteration against an exported DB slice.
+**AddMissingQuestRequirements** is a C# server-side mod for SPT 5.0. At server startup it scans every installed mod for a `MissingQuestWeapons/` config folder, categorizes every weapon and attachment in the SPT item database by type, and rewrites quest conditions that list specific weapon IDs so they also accept every modded weapon of the same type. The same pipeline runs via a standalone **Inspector** CLI for offline iteration against an exported DB slice.
 
 Ancestry: a rewrite of an upstream TypeScript mod of the same name. The C# version inherits the TS design's behavioural rules (see §Key Behavioural Rules) and extends them (see §Improvements).
 
@@ -41,7 +41,7 @@ dotnet test --filter "Category=Integration"              # integration smoke
 
 Integration tests look for the SPT slice in this order: `SPT_TEMPLATES_DIR` + `SPT_LOCALE_EN_PATH` env vars → walk upward from the test binary looking for `SptDbExporter/export/` → short-circuit to a no-op pass. See `AddMissingQuestRequirements.Inspector/SliceLoader.cs` for the resolution logic.
 
-Auto-deploy on Windows: copy `local.props.template` → `local.props`, set `SptRoot`. The `DeployToSptMods` target in each csproj is gated on `$([MSBuild]::IsOSPlatform(Windows))` so it no-ops on Linux / CI.
+Target framework, SPT references and packaging come from `Spt50/Spt50.Server.props`. A Release build of the mod project writes `AddMissingQuestRequirements-<version>.zip` to the `release/` folder; nothing is copied into an SPT install.
 
 ## Inspector
 
@@ -54,17 +54,17 @@ Two modes, one binary:
 
 Every SPT C# mod follows these conventions.
 
-**Mod metadata**: one `record ModMetadata : IModMetadata` per project, with `ModGuid`, `Name`, `Author`, `Version`, `SptVersion` range and `HasPrepatcher`. (4.0 used an `AbstractModMetadata` base class with `override` on every member, and carried `IsBundleMod`; 4.1 dropped both.)
+**Mod metadata**: one `record ModMetadata : IModMetadata` per project, with `ModGuid`, `Name`, `Author`, `Version`, `SptVersion` range and `HasPrepatcher`.
 
 **Entry points**: classes implement `IOnLoad` and carry `[Injectable(TypePriority = ...)]`. The DI container (Microsoft.Extensions.DI via `SPTarkov.DI`) resolves and calls them. Constructor params are injected.
 
-**Load order anchors** (from `OnLoadOrder`): 4.1 renamed and renumbered these. The ones that exist now are `Watermark`, `Preload`, `GameCallbacks`, `TraderRegistration`, `Routers`, `HandbookCallbacks`, `SaveCallbacks`, `TraderCallbacks`, `PresetCallbacks`, `RagfairCallbacks`, `PostLoad`. `PostDBModLoader` and `PostSptModLoader` are gone. This mod hooks `TraderRegistration + 9999`.
+**Load order anchors** (from `OnLoadOrder`): the ones that exist are `Watermark`, `Preload`, `GameCallbacks`, `TraderRegistration`, `Routers`, `HandbookCallbacks`, `SaveCallbacks`, `TraderCallbacks`, `PresetCallbacks`, `RagfairCallbacks`, `PostLoad`. This mod hooks `PostLoad + 50000`.
 
 **Injected services** used by this mod:
-- `TemplateTable` → `.Items` (item DB), `.Quests` (quest DB). 4.1 removed `DatabaseServer`/`DatabaseService`/`DatabaseTables` and injects each table on its own.
+- `TemplateTable` → `.Items` (item DB), `.Quests` (quest DB). Each table is injected on its own.
 - `ISptLogger<T>` → structured logging. Wrapped by `SptModLogger<T>` so the pipeline can stay on the domain-only `IModLogger` surface.
 - `LocaleService` (now `SPTarkov.Server.Core.Services.Locales`) → item + quest locale lookup (names and descriptions).
-- `ModHelper` (now `SPTarkov.Server.Core.Helpers.Server`) → `GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly())` for the mod's install path. NOTE: 4.1 made this method non-virtual, so it can no longer be faked by subclassing. `SptModDirectoryProvider` therefore takes a `Func<Assembly, string>` as well as a `ModHelper`.
+- `ModHelper` (now `SPTarkov.Server.Core.Helpers.Server`) → `GetAbsolutePathToModFolder(Assembly.GetExecutingAssembly())` for the mod's install path. NOTE: this method is not virtual, so it cannot be faked by subclassing. `SptModDirectoryProvider` therefore takes a `Func<Assembly, string>` as well as a `ModHelper`.
 - `ISptLogger<T>` moved to `SPTarkov.Common.Models.Logging`, and its colour-carrying members now use `Spectre.Console.Color` and `Microsoft.Extensions.Logging.LogLevel` instead of SPT's own `LogTextColor`/`LogBackgroundColor`/`LogLevel` enums.
 
 JSONC config files are parsed through `Util/JsoncReader.cs` + `Config/ConfigLoader.cs`, which wrap `System.Text.Json` with `JsonCommentHandling.Skip` + `AllowTrailingCommas` and then run the version-migration chain. `ModHelper.GetJsonDataFromFile` is NOT JSONC-safe.
