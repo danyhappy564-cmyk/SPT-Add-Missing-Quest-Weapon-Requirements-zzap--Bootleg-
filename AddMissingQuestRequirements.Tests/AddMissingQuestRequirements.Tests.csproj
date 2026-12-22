@@ -16,8 +16,8 @@
     <PackageReference Include="Microsoft.AspNetCore.TestHost" Version="10.0.0" />
     <PackageReference Include="FluentAssertions" Version="6.12.2" />
     <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.12.0" />
-    <PackageReference Include="SPTushonka.Server.Core" Version="5.0.0-pre.*" />
-    <PackageReference Include="SPTushonka.Reflection" Version="5.0.0-pre.*" />
+    <PackageReference Include="SPTushonka.Server.Core" Version="5.0.0" />
+    <PackageReference Include="SPTushonka.Reflection" Version="5.0.0" />
     <PackageReference Include="xunit" Version="2.9.2" />
     <PackageReference Include="xunit.runner.visualstudio" Version="2.8.2" />
   </ItemGroup>
