@@ -29,6 +29,8 @@ The full changelog (2 entries) is in the [`changelog/`](changelog/) folder, 10 p
 
 ![.NET 10](https://img.shields.io/badge/.NET-10.0-512BD4?logo=dotnet) ![SPT 5.0](https://img.shields.io/badge/SPT-5.0-8B0000) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
+On SPT 4.1, use the [previous release (4.1)](https://github.com/danyhappy564-cmyk/SPT-Add-Missing-Quest-Weapon-Requirements-zzap--Bootleg-/releases/tag/4.1). Its source is on the [`4.1` branch](https://github.com/danyhappy564-cmyk/SPT-Add-Missing-Quest-Weapon-Requirements-zzap--Bootleg-/tree/refs/heads/4.1).
+
 A server-side SPT mod that automatically includes **modded weapons and attachments** in base-game quest conditions.
 
 Every vanilla quest that says *"kill 10 PMCs with an AK-74"* implicitly means "any modded AK-74 clone too" — but the game only counts the specific weapon IDs BSG listed. This mod fixes that at server startup: it figures out what category each weapon and attachment belongs to, then expands quest conditions to include every same-category item installed on your server.
